@@ -17,6 +17,8 @@ class BaseController extends Controller
     protected $user;
     // Current slug/module will be stored here
     protected $slug;
+    // Rendered <option> lists per foreign column config, so identical selects query their model once
+    private $foreignOptions = [];
 
     public function __construct()
     {
@@ -445,7 +447,7 @@ class BaseController extends Controller
         }
         $response .= '>';
         $response .= '<option value=""></option>';
-        $response .= $this->foreign_walk($column);
+        $response .= $this->foreignOptions[serialize($column)] ??= $this->foreign_walk($column);
         $response .= '</select>';
         return $response;
     }
