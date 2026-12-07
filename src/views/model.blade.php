@@ -51,13 +51,13 @@
                 @endif
                 {{ $lp->locale('title', $column, $id) }}{!! $lp->help($column) !!}</label>
                 @if ($column['type'] == 'string' || $column['type'] == 'password' || $column['type'] == 'date' || $column['type'] == 'datetime' || $column['type'] == 'number')
-                <input class="{{ $column['type'] == 'date' ? 'datepicker' : '' }}{{ $column['type'] == 'datetime' ? 'datetimepicker' : '' }}"{!! $column['type'] == 'date' ? ' data-format="' . e($lp->datepickerFormat()) . '"' : '' !!} type="{{ $column['type']=='string' || $column['type'] == 'date' || $column['type'] == 'datetime'?'text':$column['type'] }}" name="{{ $id }}" id="input_{{ $id }}" placeholder="{{ $lp->locale('placeholder', $column, '') }}">
+                <input class="{{ empty($column['readonly']) && $column['type'] == 'date' ? 'datepicker' : '' }}{{ empty($column['readonly']) && $column['type'] == 'datetime' ? 'datetimepicker' : '' }}"{!! $column['type'] == 'date' ? ' data-format="' . e($lp->datepickerFormat()) . '"' : '' !!} type="{{ $column['type']=='string' || $column['type'] == 'date' || $column['type'] == 'datetime'?'text':$column['type'] }}" name="{{ $id }}" id="input_{{ $id }}" placeholder="{{ $lp->locale('placeholder', $column, '') }}"{{ empty($column['readonly']) ? '' : ' disabled' }}>
                 @if (isset($column['validate']) && in_array('confirmed',explode('|', $column['validate'])))
                     <label for="input_{{ $id }}_confirmation">{{ trans('admin::base.confirm') }} {{ $lp->locale('title', $column, $id) }}</label>
                     <input type="{{ $column['type']=='string'?'text':$column['type'] }}" name="{{ $id }}_confirmation" id="input_{{ $id }}_confirmation" placeholder="{{ $lp->locale('placeholder', $column, '') }}">
                 @endif
                 @elseif ($column['type'] == 'select')
-                <select name="{{ $id }}" id="input_{{ $id }}">
+                <select name="{{ $id }}" id="input_{{ $id }}"{{ empty($column['readonly']) ? '' : ' disabled' }}>
                     @if (empty($column['values'][null]))
                     <option value=""></option>
                     @endif
@@ -71,7 +71,7 @@
                 <label class="radio"><input type="radio" name="{{ $id }}" id="input_{{ $id }}_{{ $key }}" value="{{ $key }}">{{ $value }}</label>
                 @endforeach
                 @elseif ($column['type'] == 'tinymce' || $column['type'] == 'text' || $column['type'] == 'mediumtext' || $column['type'] == 'longtext')
-                <textarea class="{{ $column['type'] == 'tinymce' || isset($column['tinymce']) ? 'tinymce' : '' }}" name="{{ $id }}" id="input_{{ $id }}" rows="{{$column['type'] == 'mediumtext' ? 10 : ($column['type'] == 'longtext' ? 15 : 5)}}" placeholder="{!! $lp->locale('placeholder', $column, '') !!}"></textarea>
+                <textarea class="{{ $column['type'] == 'tinymce' || isset($column['tinymce']) ? 'tinymce' : '' }}" name="{{ $id }}" id="input_{{ $id }}" rows="{{$column['type'] == 'mediumtext' ? 10 : ($column['type'] == 'longtext' ? 15 : 5)}}" placeholder="{!! $lp->locale('placeholder', $column, '') !!}"{{ empty($column['readonly']) ? '' : ' disabled' }}></textarea>
                 @elseif ($column['type'] == 'array')
                 <textarea class="array" name="{{ $id }}" id="input_{{ $id }}" rows="20" placeholder="{!! $lp->locale('placeholder', $column, '') !!}"></textarea>
                 <table class="array"></table>

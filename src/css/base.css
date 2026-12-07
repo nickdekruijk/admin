@@ -162,6 +162,10 @@ nav li:hover > ul > li {max-height:40px}
 #editview .content INPUT[type=checkbox] {margin:0;font-size:1.1em}
 #editview .content SELECT {width:auto;max-width:100%}
 #editview .content TEXTAREA {min-height:5em;resize:vertical;line-height:1.2em}
+#editview .content INPUT:disabled,
+#editview .content SELECT:disabled,
+#editview .content TEXTAREA:disabled {background-color:transparent;border-color:transparent;padding-left:0;padding-right:0;opacity:1;color:inherit;-webkit-text-fill-color:currentColor}
+#editview .content SELECT:disabled {-webkit-appearance:none;appearance:none}
 #editview .content TEXTAREA:focus,
 #editview .content INPUT[type=password]:focus,
 #editview .content INPUT[type=number]:focus,

@@ -285,6 +285,11 @@ return [
                     'type' => 'roles',
                     'validate' => 'required',
                 ],
+                // 'last_login' => [
+                //     'title_nl' => 'Laatst ingelogd',
+                //     'type' => 'datetime',
+                //     'readonly' => true, # Shown in the form but never saved from it (string, number, date, datetime, select and text columns)
+                // ],
             ],
         ],
         'settings' => [

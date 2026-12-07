@@ -30,6 +30,10 @@ class ModelController extends BaseController
         $using = [];
         $relationship = [];
         foreach ($this->columns() as $columnId => $column) {
+            // Readonly columns are shown but never saved from the form
+            if (!empty($column['readonly'])) {
+                continue;
+            }
             if (isset($column['type']) && $column['type'] == 'pivot') {
                 $sync[$column['model']] = $request[$columnId];
                 $using[$column['model']] = $column['using'] ?? null;

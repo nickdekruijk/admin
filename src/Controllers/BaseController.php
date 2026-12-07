@@ -396,7 +396,7 @@ class BaseController extends Controller
     {
         $rules = [];
         foreach ($this->columns() as $columnId => $column) {
-            if (isset($column['validate'])) {
+            if (isset($column['validate']) && empty($column['readonly'])) {
                 foreach ($replace as $replaceKey => $replaceValue) {
                     $column['validate'] = str_replace('#' . $replaceKey . '#', $replaceValue, $column['validate']);
                 }
