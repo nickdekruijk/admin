@@ -165,6 +165,7 @@ return [
             'sub_navigation' => 'title', # Column to show in subnavigation, only used with treeview and only items with parent 0 or null with children will be shown
             'sub_showall' => true, # When sub_navigation is shown a 'Show all' menu item is added first
             'index' => 'title,date,head,slug,home,menuitem',
+            // 'select' => 'id,parent,sort,active,title,date,head,slug,home,menuitem', # Only fetch these columns for the listview (default all). Include id, the index columns, the treeview and active columns, the foreign keys of 'with' and every column an accessor in the index needs
             'model' => 'App\Models\Page',
             'orderBy' => 'sort',
             'sortable' => true,

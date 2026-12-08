@@ -20,6 +20,9 @@ class BaseController extends Controller
     // Rendered <option> lists per foreign column config, so identical selects query their model once
     private $foreignOptions = [];
 
+    // Columns per module slug, columns() is called several times for every cell of the listview
+    private $columnsCache = [];
+
     public function __construct()
     {
         // Admin requires authentication and a valid role
@@ -305,6 +308,15 @@ class BaseController extends Controller
         return $model;
     }
 
+    // Only fetch the columns in the 'select' option of the module, all columns when it is not set
+    private function selectModel($model)
+    {
+        if ($this->module('select')) {
+            $model = $model->select(array_map('trim', explode(',', $this->module('select'))));
+        }
+        return $model;
+    }
+
     // Return the listview data formated with <ul>
     public function listviewData($parent = null, $depth = 0, $allRows = null)
     {
@@ -316,6 +328,7 @@ class BaseController extends Controller
                     $model = $model->with(trim($with));
                 }
             }
+            $model = $this->selectModel($model);
             $model = $this->sortModel($model, $this->module('orderBy'));
             $model = $this->sortModel($model, $this->module('orderByDesc'), 'desc');
             $allRows = $model->get()->groupBy($this->module('treeview'));
@@ -329,6 +342,7 @@ class BaseController extends Controller
                     $model = $model->with(trim($with));
                 }
             }
+            $model = $this->selectModel($model);
             $model = $this->sortModel($model, $this->module('orderBy'));
             $model = $this->sortModel($model, $this->module('orderByDesc'), 'desc');
             $rows = $model->get();
@@ -366,6 +380,18 @@ class BaseController extends Controller
     // Get the module columns
     public function columns($columnId = null, $index = null)
     {
+        $columns = $this->columnsCache[$this->slug] ??= $this->buildColumns();
+
+        if ($columnId !== null && isset($columns[$columnId])) {
+            return $index && isset($columns[$columnId][$index]) ? $columns[$columnId][$index] : $columns[$columnId];
+        }
+
+        return $columns;
+    }
+
+    // All columns of the module, with the type filled in
+    private function buildColumns()
+    {
         $columns = [];
         $model = $this->model();
 
@@ -383,9 +409,6 @@ class BaseController extends Controller
             }
             if (empty($column['type'])) {
                 $columns[$id]['type'] = isset($model->getCasts()[$id]) ? $model->getCasts()[$id] : (isset($column['tinymce']) ? 'text' : 'string');
-            }
-            if ($id == $columnId) {
-                return $index && isset($columns[$id][$index]) ? $columns[$id][$index] : $columns[$id];
             }
         }
         return $columns;
