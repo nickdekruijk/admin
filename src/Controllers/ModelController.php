@@ -280,11 +280,19 @@ class ModelController extends BaseController
         $ids = $request->input('ids');
         // Get the row for each id and update the sort
         if ($parent < 1) $parent = null;
-        $sort = 0;
-        $table = $this->model()->getTable();
-        foreach (explode(',', $ids) as $id) {
-            $sort++;
-            DB::table($table)->where('id', $id)->update(['sort' => $sort]);
+        $ids = array_values(array_filter(explode(',', (string) $ids), fn ($id) => $id !== ''));
+        if (!$ids) {
+            return;
         }
+        // Update all rows with one query instead of one query per row
+        $model = $this->model();
+        $connection = $model->getConnection();
+        $cases = '';
+        foreach ($ids as $index => $id) {
+            $cases .= ' WHEN ' . $connection->getPdo()->quote($id) . ' THEN ' . ($index + 1);
+        }
+        $connection->table($model->getTable())->whereIn('id', $ids)->update([
+            'sort' => DB::raw('CASE ' . $connection->getQueryGrammar()->wrap('id') . $cases . ' END'),
+        ]);
     }
 }
